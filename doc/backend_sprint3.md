@@ -1,7 +1,7 @@
 # Backend Sprint 3 — Implementación del contrato REST
 
 **Responsable:** David y Ferran · **Contrato:** `doc/api_rest.md` (v2.0) · **Cliente:** `src/js/api.js`
-**Tecnología:** Flask + SQLAlchemy + PostgreSQL · Código en `src/backend/`
+**Tecnología:** Flask + SQLAlchemy + PostgreSQL · Código en `backend/`
 
 ---
 
@@ -16,10 +16,10 @@
 | §6 Resultados | ✅ Implementado |
 | §7 Retos, pistas, objetos y dependencias (HMAC, sin ciclos) | ✅ Implementado |
 | §8 Partidas, intentos, pistas, objetos, progreso | ✅ Implementado |
-| Retos `OPCION` y `OBJETO` | ✅ Implementado **si se aplica `migracion_sprint3.sql`** (pendiente de aprobar) |
+| Retos `OPCION` y `OBJETO` | ✅ Implementado **si se aplica `migracion_sprint3.sql`** (aprobada el 20/11/2026) |
 | Flask sirve la web (`src/`) | ✅ Implementado |
 
-**Pruebas:** 73 pruebas automáticas (`src/backend/tests/`) contra PostgreSQL real, con y sin la migración, más una prueba de dos reservas simultáneas por HTTP (una entra y la otra recibe 409).
+**Pruebas:** 73 pruebas automáticas (`backend/tests/`) contra PostgreSQL real, con y sin la migración, más una prueba de dos reservas simultáneas por HTTP (una entra y la otra recibe 409).
 
 ### Criterios de aceptación del contrato (§10)
 
@@ -102,7 +102,7 @@ Son campos y rutas **nuevos**; ninguno cambia ni quita lo acordado.
 | `src/db/schema.sql`, `seed.sql` | Sprint 2 (definitivos) | Sin cambios |
 | `src/db/usuario.sql` | Usuario `escapeuser` | Sin cambios |
 | `src/db/ampliacion_sprint3.sql`, `verificacion_sprint3.sql` | 9 tablas de Ferran | Sin cambios |
-| `src/db/migracion_sprint3.sql` | Decisiones A, B y C + propietario `escapeuser` | **Propuesta, pendiente de aprobar** |
+| `src/db/migracion_sprint3.sql` | Decisiones A, B y C + propietario `escapeuser` | Aprobada (decisiones A, B y C, reunión del 20/11/2026) |
 
 `migracion_sprint3.sql`:
 - **A.** Cambia `reservas.sesion_id UNIQUE` por "una sola reserva ACTIVA por sesión" (índice único parcial).
@@ -116,6 +116,6 @@ El backend detecta si la migración está aplicada: sin ella todo funciona salvo
 ## 5. Integración con el frontend
 
 1. Flask sirve `src/`: la web se abre en `http://127.0.0.1:5000` y la API está en `/api` (mismo origen, sin CORS).
-2. En `api.js`, `API_BASE` debería ser **`'/api'`**. Con `http://127.0.0.1:5000/api` funciona si se abre la web con `127.0.0.1`, pero falla si se abre con `localhost` (otro origen).
-3. Flask nunca sirve `src/db/` ni `src/backend/`, ni archivos que no sean de web (`.sql`, `.py`, `.env`…).
+2. En `api.js`, `API_BASE` es **`'/api'`** (decisión F), así que la web funciona igual abriéndola con `127.0.0.1` o con `localhost`.
+3. Flask nunca sirve `src/db/` ni `backend/`, ni archivos que no sean de web (`.sql`, `.py`, `.env`…).
 4. Token: el login devuelve `access_token`; el frontend lo guarda en memoria y lo envía como `Authorization: Bearer …`.
