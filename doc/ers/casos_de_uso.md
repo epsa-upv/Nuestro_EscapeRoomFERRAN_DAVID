@@ -113,7 +113,7 @@ El administrador podrá:
 |---|---|
 | RF-01 | El sistema permitirá a un visitante registrarse indicando nombre, correo electrónico y contraseña. |
 | RF-02 | El sistema permitirá iniciar sesión mediante usuario y contraseña y mostrará un mensaje de error cuando las credenciales sean incorrectas. |
-| RF-03 | El sistema bloqueará temporalmente una cuenta después de cinco intentos fallidos consecutivos de inicio de sesión. |
+| RF-03 | El sistema bloqueará una cuenta después de tres intentos fallidos consecutivos de inicio de sesión. Mientras esté bloqueada, el inicio de sesión se rechazará con un mensaje que lo indique. |
 | RF-04 | El jugador podrá consultar el listado de Escape Rooms mostrando nombre, temática, dificultad, duración y capacidad. |
 | RF-05 | El jugador podrá consultar las sesiones disponibles de una sala. |
 | RF-06 | El jugador podrá realizar una reserva seleccionando sala, sesión y número de jugadores. |
@@ -235,7 +235,7 @@ La reserva queda registrada y asociada a la sesión seleccionada.
 2. El acceso es rechazado.
 3. El sistema muestra un mensaje de error.
 
-El bloqueo después de cinco intentos fallidos se desarrollará en una versión posterior.
+El bloqueo después de tres intentos fallidos consecutivos (RF-03) no se incluye en el prototipo del Sprint 1; se implementa en el Sprint 3.
 
 ---
 
@@ -273,7 +273,7 @@ En el Sprint 1 todavía no se implementarán:
 - Registro real de usuarios.
 - Base de datos.
 - Persistencia de salas y reservas.
-- Bloqueo de cuentas tras cinco intentos.
+- Bloqueo de cuentas tras tres intentos fallidos (implementado en el Sprint 3).
 - Gestión completa de sesiones.
 - Restricción temporal de cancelaciones.
 - Gestión de resultados.
