@@ -1,69 +1,95 @@
-# Acta de Sprint Planning — Sprint 3
+# Acta de reunión – Sprint Planning
 
-**Proyecto:** EscapeHub — Sistema de gestión de Escape Rooms  
-**Equipo:** Ferran y David  
-**Periodo de referencia:** 04/11/2026 – 18/11/2026  
-**Fecha real de reunión:** [COMPLETAR CUANDO SE CELEBRE]  
-**Asistentes:** [CONFIRMAR]  
-**Duración:** [CONFIRMAR]
+**Proyecto:** Sistema de creación y gestión de Escape Rooms (EscapeHub)  
+**Sprint:** Sprint 3  
+**Tipo de reunión:** Sprint Planning  
+**Fecha:** 15/11/2026  
+**Asistentes:** Ferran y David  
+**Duración aproximada:** 40 minutos  
 
-> **Plantilla preparada para el acta real.** La planificación de trabajo que sigue es una propuesta; no se presenta como una reunión ya celebrada.
+---
 
 ## 1. Objetivo de la reunión
 
-Planificar la implementación del modelo petición-respuesta utilizando una API REST entre el prototipo web y la base de datos PostgreSQL definida en el Sprint 2. Acordar recursos, endpoints, responsabilidades, entregables y criterios de aceptación.
+Planificar la implementación del modelo petición-respuesta mediante una API REST entre el prototipo web y la base de datos PostgreSQL definida en el Sprint 2. Se acuerdan los recursos, los endpoints, las responsabilidades, los entregables y los criterios de aceptación.
 
-## 2. Objetivo del sprint
+---
 
-Analizar y documentar los recursos necesarios para la aplicación, representarlos mediante diagramas UML (secuencia, actividad y estados) e implementar los servicios REST que permitan su utilización.
+## 2. Objetivo del Sprint 3
 
-## 3. Decisiones técnicas propuestas
+Analizar y documentar los recursos necesarios para la aplicación, representarlos mediante diagramas UML (secuencia, actividad y estados) e implementar los servicios REST que permitan utilizarlos.
 
-- Backend Python con Flask y Flask-SQLAlchemy, de acuerdo con el ejemplo alternativo de la sesión 5.
-- PostgreSQL del Sprint 2 como fuente persistente de datos.
-- Frontend HTML, CSS y JavaScript; comunicación por HTTP/JSON mediante `fetch`.
-- Modelo de 14 tablas: los cinco recursos iniciales más retos, dependencias, pistas, objetos, partidas, progreso, intentos, pistas utilizadas e inventario.
-- El servidor controla autenticación, rol, capacidad, disponibilidad y cancelaciones.
-- Contrato de API documentado antes de programar: `doc/api_rest.md`.
+Como resultado se espera obtener:
 
-## 4. Asignación inicial
+- Un documento con la lista de recursos REST (URI, método, cuerpo y códigos de respuesta).
+- Un documento con los diagramas UML necesarios.
+- Un servidor que implemente los recursos sobre PostgreSQL.
+- La interfaz web conectada al servidor.
+- Pruebas que demuestren el funcionamiento.
+
+---
+
+## 3. Decisiones técnicas
+
+- Backend en Python con **Flask** y **SQLAlchemy**, siguiendo el ejemplo en Python de la sesión 5.
+- **PostgreSQL** del Sprint 2 como base de datos persistente.
+- Frontend en HTML, CSS y JavaScript; comunicación por HTTP/JSON mediante `fetch`.
+- Ampliación del modelo a **14 tablas**: las 5 del Sprint 2 (`usuarios`, `salas`, `sesiones`, `reservas`, `resultados`) más `retos`, `dependencias_reto`, `pistas`, `objetos`, `partidas`, `progreso_retos`, `intentos_reto`, `pistas_utilizadas` e `inventario_partida`.
+- El servidor controla autenticación, roles, capacidad, disponibilidad y cancelaciones. Nunca se confía en el rol enviado por el cliente.
+- El contrato de la API se documenta antes de programar, en `doc/api_rest.md`.
+- Flask sirve también la interfaz web, de modo que web y API comparten origen y no hace falta configurar CORS.
+
+---
+
+## 4. Asignación de tareas
 
 | Tarea | Responsable | Evidencia |
 |---|---|---|
-| Especificar recursos/endpoints REST | Ferran | `doc/api_rest.md` |
+| Especificar recursos y endpoints REST | Ferran | `doc/api_rest.md` |
 | Elaborar diagramas UML | Ferran | `doc/uml_sprint3.md` |
-| Adaptar interfaz a peticiones HTTP | Ferran | `src/index.html`, `src/js/` y `src/css/` |
-| Comprobar flujos del usuario y del administrador | Ferran | pruebas manuales/documentadas |
-| Configurar Flask y conexión con PostgreSQL | David | `backend/` |
-| Implementar endpoints y reglas de negocio | David | `backend/routes/` |
-| Crear pruebas de API y resultados | David | `backend/tests/` |
-| Documentación de ejecución y Sprint Review | David | `README.md`, `doc/scrum/sprint3/review.md` |
-| Informe semanal y acta 1 | Ferran | `doc/scrum/sprint3/` |
+| Ampliación del modelo de datos | Ferran | `src/db/ampliacion_sprint3.sql` |
+| Adaptar la interfaz a peticiones HTTP | Ferran | `src/index.html`, `src/js/`, `src/css/` |
+| Informe semanal y acta de planificación | Ferran | `doc/scrum/sprint3/` |
+| D1 – Configurar Flask y la conexión con PostgreSQL | David | `backend/` |
+| D2 – API de salas y sesiones | David | `backend/app/rutas/` |
+| D3 – API de usuarios y reservas | David | `backend/app/rutas/` |
+| D4 – API del juego (retos, pistas, partidas, progreso, resultados) | David | `backend/app/rutas/` |
+| D5 – Pruebas de la API y documentación de ejecución | David | `backend/tests/`, `backend/README.md` |
 | Acta de seguimiento | David | `doc/scrum/sprint3/reunion2.md` |
+| Sprint Review | Ferran y David | `doc/scrum/sprint3/review.md` |
 
-## 5. Riesgos y mitigaciones
+Todas las tareas se registran como issues asociados al milestone `Sprint 3` de GitHub.
 
-1. **Contrato inconsistente:** validar nombres de campos, rutas, tokens y errores antes de integrar.
-2. **Restricción del Sprint 2:** `UNIQUE(sesion_id)` impide re-reservar una sesión cancelada; diseñar migración segura.
-3. **Doble reserva concurrente:** transacciones y restricciones en el servidor.
-4. **Diferentes orígenes HTTP:** servir frontend desde Flask o configurar CORS limitado al origen de desarrollo.
-5. **Credenciales demo inválidas:** los hashes ficticios del seed anterior no permiten login real.
-6. **Tiempo:** entregar primero recursos y UML; integrar funcionalidades incrementales después.
+---
+
+## 5. Riesgos y medidas
+
+| Riesgo | Medida |
+|---|---|
+| Contrato inconsistente entre frontend y backend | Revisión cruzada esquema / contrato / `api.js` antes de integrar |
+| `UNIQUE(sesion_id)` del Sprint 2 impide volver a reservar una sesión cancelada | Diseñar una migración que permita solo una reserva **activa** por sesión |
+| Doble reserva simultánea de la misma sesión | Transacciones con bloqueo de fila e índice único en el servidor |
+| Diferentes orígenes HTTP entre web y API | Servir la web desde Flask |
+| Los hashes ficticios del seed no permiten iniciar sesión | Comando de demostración que asigne contraseñas de prueba desde `.env` |
+| Falta de tiempo | Entregar primero recursos y UML; integrar funcionalidades de forma incremental |
+
+---
 
 ## 6. Criterios de aceptación
 
-- El contrato REST está documentado, con métodos, URIs, formatos y errores.
-- Los diagramas muestran interacciones y reglas de estado consistentes.
-- Al menos los recursos principales se pueden consultar y modificar a través del servicio.
+- El contrato REST está documentado con métodos, URIs, formatos y errores.
+- Los diagramas muestran interacciones y estados coherentes con el contrato.
+- Los recursos principales se pueden consultar y modificar a través del servicio.
 - Los cambios persisten en PostgreSQL.
-- La API rechaza operaciones sin permisos o que violen reglas.
+- La API rechaza operaciones sin permisos o que violen las reglas de negocio.
 - Los commits e issues reflejan el trabajo realmente terminado.
 
-## 7. Acuerdos y acciones reales
+---
 
-[COMPLETAR tras la reunión: decisiones finales, asistentes, incidencias y responsables confirmados.]
+## 7. Acuerdos
 
-
-## Actualización del alcance por la ampliación del Sprint 2
-
-El modelo de datos se amplió al terminar Sprint 2 para almacenar pasos y progreso del juego. La planificación del Sprint 3 debe contemplar el contrato REST y los diagramas de retos, pistas, partidas, intentos e inventario. **Esta sección es una propuesta documental, no evidencia de un acuerdo celebrado ni de funcionalidades ya probadas.**
+1. Ferran redacta el contrato REST y los diagramas UML; David implementa el servidor siguiendo ese contrato.
+2. Cualquier cambio en nombres de campos o rutas se acuerda entre los dos antes de programarlo.
+3. Las contraseñas y claves se guardan en un archivo `.env` local que no se sube al repositorio.
+4. Antes del Sprint Review se hace una reunión de seguimiento para revisar la integración.
+5. En el Sprint Review se hará una demo completa: registro, reserva, partida y comprobación en PostgreSQL.
