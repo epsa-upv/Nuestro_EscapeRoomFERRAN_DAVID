@@ -223,7 +223,7 @@ flowchart TD
 
 ## 12. Ampliación del modelo de clases — migración del backend
 
-**Estado:** propuesta aceptable para la integración, condicionada a revisar `migracion_sprint3.sql` de David. Esta sección representa las relaciones previstas; el archivo original de 14 tablas no contiene por sí mismo estas nuevas columnas.
+**Estado:** aprobado en la reunión de seguimiento del 20/11/2026 e implementado en `src/db/migracion_sprint3.sql`. Las nuevas columnas y la tabla `opciones_reto` se añaden con esa migración sobre las 14 tablas de `ampliacion_sprint3.sql`.
 
 ```mermaid
 classDiagram
