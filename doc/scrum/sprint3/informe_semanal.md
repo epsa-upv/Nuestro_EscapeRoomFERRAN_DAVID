@@ -3,9 +3,7 @@
 **Proyecto:** EscapeHub — Sistema de creación y gestión de Escape Rooms  
 **Equipo:** Ferran y David  
 **Periodo:** 04/11/2026 – 18/11/2026  
-**Fecha de cierre:** 20/11/2026
-
-> Documento de seguimiento preparado por Ferran. Actualizar los estados con evidencias de GitHub y pruebas antes de la entrega. **No marcar trabajo futuro como completado.**
+**Fecha de cierre:** 23/11/2026 (Sprint Review)
 
 ## 1. Objetivo
 
@@ -15,51 +13,58 @@ Identificar los recursos de la aplicación, documentar sus interfaces REST y sus
 
 | Trabajo | Responsable | Estado | Evidencia |
 |---|---|---|---|
-| Contrato REST de la API | Ferran | Documento redactado; pendiente de pactar con David | `doc/api_rest.md` |
-| Diagramas UML de recursos | Ferran | Diagramas redactados; pendientes de revisión conjunta | `doc/uml_sprint3.md` |
-| Frontend con `fetch` | Ferran | Implementación preparada; pendiente de integrar y probar con API real | `src/` |
-| Pruebas de flujos UI | Ferran | Pendiente de backend operativo | Lista de pruebas de la entrega |
-| Flask + conexión SQLAlchemy | David | Pendiente de confirmación | `backend/` |
-| Endpoints REST y validaciones | David | Pendiente de confirmación | `backend/routes/` |
-| Pruebas de API | David | Pendiente de confirmación | `backend/tests/` |
-| 2 actas y Sprint Review | Ambos | Pendiente de realizar/confirmar | `doc/scrum/sprint3/` |
+| Contrato REST de la API | Ferran | Completado | `doc/api_rest.md` |
+| Diagramas UML (secuencia, actividad, estados, componentes, clases) | Ferran | Completado | `doc/uml_sprint3.md` |
+| Ampliación del modelo de datos (9 tablas) | Ferran | Completado | `src/db/ampliacion_sprint3.sql` |
+| Frontend con `fetch` | Ferran | Completado | `src/` |
+| Pruebas de flujos de la interfaz | Ferran y David | Completado | `doc/scrum/sprint3/review.md` (§6) |
+| Flask + conexión SQLAlchemy | David | Completado | `backend/app/` |
+| Endpoints REST y validaciones | David | Completado | `backend/app/rutas/` |
+| Pruebas de API (73) | David | Completado | `backend/tests/` |
+| Revisión cruzada y migración (A, B, C) | David | Completado | `doc/revision_esquema_contrato_apijs.md`, `src/db/migracion_sprint3.sql` |
+| 2 actas y Sprint Review | Ambos | Completado | `doc/scrum/sprint3/` |
 
 ## 3. Actividad de Ferran
 
-- Definición de contrato REST: rutas, recursos, cuerpos JSON, respuestas y errores.
-- Elaboración de diagramas de secuencia, actividad, estados y componentes.
-- Preparación de la interfaz HTTP y de los flujos de jugador/administrador.
-- Preparación de acta de planificación y de este seguimiento.
+- Definición del contrato REST: rutas, recursos, cuerpos JSON, respuestas y errores.
+- Elaboración de diagramas de secuencia, actividad, estados, componentes y clases.
+- Ampliación del modelo de datos con las tablas del juego.
+- Implementación de la interfaz HTTP y de los flujos de jugador y administrador.
+- Acta de planificación y este informe.
 
 ## 4. Actividad de David
 
-[COMPLETAR con sus cambios reales: endpoints, conexión a PostgreSQL, validaciones, pruebas y commits].
+- Configuración de Flask, SQLAlchemy y la conexión con PostgreSQL.
+- Implementación de los endpoints de autenticación, salas, sesiones, reservas, resultados, administración del juego y partidas.
+- Login con token, hash de contraseñas con sal y bloqueo tras 3 intentos fallidos.
+- Reservas con transacción y bloqueo de fila para evitar dobles reservas.
+- 73 pruebas automáticas con `pytest` contra PostgreSQL.
+- Revisión cruzada esquema / contrato / `api.js` y migración del modelo.
+- Comando de datos de demostración y documentación de ejecución (`backend/README.md`).
+- Acta de seguimiento.
 
 ## 5. Reuniones
 
-- Primera reunión: 15/11/26
-- Segunda reunión: 20/11/26
+- Sprint Planning: 15/11/2026 (`reunion1.md`)
+- Reunión de seguimiento: 20/11/2026 (`reunion2.md`)
+- Sprint Review: 23/11/2026 (`review.md`)
 
-## 6. Problemas y riesgos
+## 6. Problemas y soluciones
 
-- La integración frontend/backend depende de que ambos respeten el mismo contrato.
-- Se ha identificado la necesidad de modificar la unicidad de las reservas activas para conservar cancelaciones sin impedir nuevas reservas.
-- El seed del Sprint 2 contiene hashes de demostración no autenticables.
-- Es necesario validar roles y evitar condiciones de carrera en las reservas.
+- **Re-reserva de sesiones canceladas:** `UNIQUE(sesion_id)` lo impedía; se sustituye por un índice que solo permite una reserva activa por sesión.
+- **Hashes ficticios del seed:** no permitían iniciar sesión; se añade el comando `flask --app run demo`.
+- **Doble reserva simultánea:** se evita con `SELECT … FOR UPDATE` e índice único; probado con dos peticiones a la vez.
+- **Conexión a PostgreSQL en Windows:** se usa `127.0.0.1` en lugar de `localhost`.
 
 ## 7. Resultado y pruebas
 
-**Endpoints probados:** [COMPLETAR].  
-**Flujos completos probados:** [COMPLETAR].  
-**Limitaciones al cierre:** [COMPLETAR].
+**Endpoints probados:** todos los del contrato (autenticación, salas, sesiones, reservas, resultados, retos, pistas, objetos, dependencias y partidas) mediante 73 pruebas automáticas, todas superadas.  
+**Flujos completos probados:** registro y login, bloqueo de cuenta, creación de sala, reserva y cancelación, partida completa con uso de pistas y resultado guardado en PostgreSQL.  
+**Limitaciones al cierre:** las reglas detalladas de tiempo, pistas y victoria (decisión E) se revisan en el siguiente sprint; la edición y el borrado de pistas y objetos desde el panel de administración quedan pendientes.
 
 ## 8. Próximas acciones
 
-- Cerrar integración y corregir errores reproducibles.
-- Completar la revisión con David y actualizar diagramas si cambian endpoints.
-- Preparar demo y Sprint Review conforme a los resultados reales.
-
-
-## Actualización del alcance por la ampliación del Sprint 2
-
-El modelo de datos se amplió al terminar Sprint 2 para almacenar pasos y progreso del juego. La planificación del Sprint 3 debe contemplar el contrato REST y los diagramas de retos, pistas, partidas, intentos e inventario. **Esta sección es una propuesta documental, no evidencia de un acuerdo celebrado ni de funcionalidades ya probadas.**
+- Revisar las reglas del juego (decisión E).
+- Probar desde la interfaz una partida completa con retos `OPCION` y `OBJETO`.
+- Edición y borrado de pistas y objetos desde el panel de administración.
+- Nombre de equipo personalizable al crear la partida.
