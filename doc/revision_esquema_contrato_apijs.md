@@ -1,6 +1,8 @@
 # Revisión cruzada: esquema real · `api_rest.md` · `api.js`
 
 **Sprint 3 · EscapeHub** — Revisión de David antes de implementar Flask.
+
+> **Resultado:** en la reunión de seguimiento del 20/11/2026 se aprobaron las decisiones **A, B, C y F** (aplicadas en `src/db/migracion_sprint3.sql` y `src/js/api.js`). La **D** (nombre del titular como nombre del equipo) se aprobó en el Sprint Review del 23/11/2026. La **E** (reglas de juego) se revisará en el Sprint 4. Este documento conserva las propuestas tal como se plantearon.
 Objetivo: acordar lo que falta **antes** de programar, para que el backend encaje con el frontend sin rehacer código.
 
 ---
