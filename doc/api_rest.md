@@ -1,13 +1,13 @@
 # Contrato de API REST — EscapeHub
 
 **Versión:** 2.0 · **Sprint:** 3 · **Responsables del contrato:** Ferran (interfaz y documentación) y David (implementación y persistencia).  
-**Estado:** contrato propuesto, pendiente de aceptación e implementación por David.
+**Estado:** contrato aceptado e implementado en `backend/` (Sprint 3). Las ampliaciones acordadas en la revisión cruzada (decisiones A, B, C y F) se describen en `doc/backend_sprint3.md` y `doc/revision_esquema_contrato_apijs.md`.
 
 ## 1. Finalidad y arquitectura
 
 La aplicación expone recursos `usuarios`, `salas`, `sesiones`, `reservas`, `resultados`, `retos`, `dependencias_reto`, `pistas`, `objetos`, `partidas`, `progreso_retos`, `intentos_reto`, `pistas_utilizadas` e `inventario_partida` mediante un servicio REST en Flask. El cliente web usa `fetch` y JSON; el servidor valida el acceso y las reglas de negocio y consulta PostgreSQL mediante SQLAlchemy. Las tablas corresponden a las cinco tablas originales y a las nueve tablas adicionales del modelo ampliado al finalizar Sprint 2. La interfaz **nunca** accede directamente a PostgreSQL.
 
-- **Base local de API:** `http://127.0.0.1:5000/api` (modificable en `src/js/api.js`).
+- **Base local de API:** `http://127.0.0.1:5000/api`. Flask sirve también la web, por lo que `src/js/api.js` usa la ruta relativa `/api`.
 - **Representación:** `application/json; charset=utf-8`.
 - **Autenticación:** `Authorization: Bearer <token>` en rutas privadas. El servidor genera el token al iniciar sesión y verifica su firma, caducidad y rol en cada solicitud. Nunca se confía en el rol enviado por el cliente.
 - **Fechas:** `YYYY-MM-DD`; **horas:** `HH:mm` (hora local del negocio, Europe/Madrid); **fechas-hora** de eventos: ISO 8601.
@@ -145,7 +145,7 @@ Resultado de ejemplo:
 
 ## 7. Retos, pistas, dependencias y objetos (administración)
 
-**Los nueve recursos complementarios existen en la BD; la API los agrupa por responsabilidad.** Las rutas siguientes son un contrato propuesto para implementar junto con David. Las soluciones **nunca** se devuelven por GET ni en respuestas de POST/PUT. La opción `OBJETO` no tiene una respuesta textual: su resolución exige una acción validada por el servidor, cuya lógica debe definirse por cada tipo de acertijo.
+**Los nueve recursos complementarios existen en la BD; la API los agrupa por responsabilidad.** Las rutas siguientes están implementadas en `backend/app/rutas/juego_admin.py`. Las soluciones **nunca** se devuelven por GET ni en respuestas de POST/PUT. La opción `OBJETO` no tiene una respuesta textual: su resolución exige una acción validada por el servidor, cuya lógica debe definirse por cada tipo de acertijo.
 
 | Método | Ruta | Rol | Cuerpo de entrada | Respuesta |
 |---|---|---|---|---|
