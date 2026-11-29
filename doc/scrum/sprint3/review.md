@@ -215,7 +215,7 @@ Se crea la partida, se inicia y se resuelven los dos retos de la sala, usando un
 Se acuerda:
 
 1. Dar por cumplido el objetivo del Sprint 3.
-2. Aprobar las decisiones A, B, C y F de la revisión cruzada (re-reserva, retos OPCION, retos OBJETO y ruta relativa `/api`).
+2. Confirmar las decisiones A, B, C y F de la revisión cruzada (re-reserva, retos OPCION, retos OBJETO y ruta relativa `/api`), aprobadas en la reunión de seguimiento del 20/11/2026 y ya aplicadas.
 3. Utilizar el nombre del titular de la reserva como nombre predeterminado del equipo (decisión D).
 4. Revisar en detalle las reglas del juego (decisión E) al inicio del siguiente sprint.
 5. Cerrar los issues completados del milestone `Sprint 3`.
