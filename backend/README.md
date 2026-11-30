@@ -1,14 +1,14 @@
 # Backend de EscapeHub (Flask + SQLAlchemy + PostgreSQL)
 
-Implementa el contrato [`doc/api_rest.md`](../../doc/api_rest.md) sobre las 14 tablas del modelo
-(5 del Sprint 2 + 9 de la ampliación). Notas de implementación: [`doc/backend_sprint3.md`](../../doc/backend_sprint3.md).
+Implementa el contrato [`doc/api_rest.md`](../doc/api_rest.md) sobre las 14 tablas del modelo
+(5 del Sprint 2 + 9 de la ampliación). Notas de implementación: [`doc/backend_sprint3.md`](../doc/backend_sprint3.md).
 
 Flask sirve también la web de `src/` (`index.html`, `js/api.js`…): se abre todo en **http://127.0.0.1:5000**.
 
 ## Estructura
 
 ```text
-src/backend/
+backend/
     run.py                  Arranca el servidor
     requirements.txt        Dependencias
     .env.example            Plantilla de configuración (copiar como .env, que NO se sube)
@@ -35,11 +35,25 @@ src/backend/
 
 ## 1. Base de datos
 
+### Opción A — Docker (recomendada)
+
+Desde la raíz del repositorio:
+
+```powershell
+docker compose up -d
+```
+
+La primera vez crea `escapehub` con las 14 tablas + la migración, los datos del seed y la base de datos de pruebas `escapehub_test`.
+El contenedor escucha en el puerto **5433**, así que en `.env` cambia `5432` por `5433` en `DATABASE_URL` y `TEST_DATABASE_URL`.
+Si ya habías creado el contenedor antes, bórralo para que vuelva a cargar los scripts: `docker compose down -v` y `docker compose up -d`.
+
+### Opción B — PostgreSQL instalado (pgAdmin)
+
 En pgAdmin, conectado como `postgres`, sobre `escapehub`, **en este orden** (cada archivo una sola vez):
 
 1. `src/db/verificacion_sprint3.sql` → si no salen las 9 tablas, ejecutar `src/db/ampliacion_sprint3.sql`.
-2. `src/db/migracion_sprint3.sql` (decisiones A, B y C; pendiente de aprobar por Ferran).
-   Sin ella el backend funciona, pero no se puede re-reservar una sesión cancelada y los retos OPCION/OBJETO dan 422.
+2. `src/db/migracion_sprint3.sql` (decisiones A, B y C, aprobadas el 20/11/2026).
+   Es necesaria: sin ella no se puede re-reservar una sesión cancelada y los retos OPCION/OBJETO dan 422.
 3. Base de datos para las pruebas:
    ```sql
    CREATE DATABASE escapehub_test OWNER escapeuser;
@@ -47,7 +61,7 @@ En pgAdmin, conectado como `postgres`, sobre `escapehub`, **en este orden** (cad
 
 ⚠️ No volver a ejecutar `seed.sql` sobre `escapehub`: su `TRUNCATE ... CASCADE` borraría partidas y progreso.
 
-## 2. Entorno de Python (PowerShell, en `src/backend`)
+## 2. Entorno de Python (PowerShell, en la carpeta `backend`)
 
 ```powershell
 python -m venv venv
