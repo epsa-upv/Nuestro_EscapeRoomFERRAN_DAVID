@@ -5,7 +5,13 @@
 #     docker compose up -d
 #
 # La primera vez crea la base de datos escapehub, el usuario
-# escapeuser y carga automáticamente schema.sql y seed.sql.
+# escapeuser y carga automáticamente, en este orden:
+#   schema.sql + seed.sql (Sprint 2)
+#   ampliacion_sprint3.sql + migracion_sprint3.sql (Sprint 3)
+# y crea la base de datos de pruebas escapehub_test.
+#
+# Los scripts solo se ejecutan si el volumen está vacío. Si ya
+# tenías el contenedor creado: docker compose down -v
 #
 # Conexión (pgAdmin, psql o la aplicación):
 #     host: localhost   puerto: 5433
@@ -30,6 +36,9 @@ services:
       - escapehub-data:/var/lib/postgresql/data
       - ./src/db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
       - ./src/db/seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+      - ./src/db/ampliacion_sprint3.sql:/docker-entrypoint-initdb.d/03_ampliacion_sprint3.sql:ro
+      - ./src/db/migracion_sprint3.sql:/docker-entrypoint-initdb.d/04_migracion_sprint3.sql:ro
+      - ./src/db/docker_test_db.sql:/docker-entrypoint-initdb.d/05_docker_test_db.sql:ro
 
 volumes:
   escapehub-data:
