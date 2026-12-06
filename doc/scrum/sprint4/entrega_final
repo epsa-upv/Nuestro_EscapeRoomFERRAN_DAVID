@@ -1,0 +1,140 @@
+# EscapeHub — Memoria final de Ingeniería del Software
+
+**Curso:** 2026/27 · **Equipo:** Ferran y David · **Versión:** documento de integración final (borrador verificable)
+
+> Este documento integra materiales existentes del repositorio. Antes de entregar, sustituir las anotaciones **[POR CONFIRMAR]** por resultados reales y adjuntar capturas. No dar por ejecutadas pruebas o despliegues sin evidencias.
+
+## 1. Introducción
+
+### 1.1 Propósito
+
+EscapeHub es una aplicación web para consultar salas de escape, reservar sesiones y realizar partidas que contienen retos, pistas y objetos. El mismo sistema ofrece herramientas administrativas para configurar recursos.
+
+### 1.2 Ámbito
+
+La versión final une interfaz, servicios REST y base de datos PostgreSQL. Incluye registro, autenticación, permisos diferenciados, salas, sesiones, reservas, partidas, retos, pistas, inventario y resultados. No se incluyen pagos reales ni integración con sistemas de acceso físicos.
+
+### 1.3 Terminología
+
+- **Sala:** espacio temático con aforo, dificultad y duración.
+- **Sesión:** franja de una sala, definida por fecha y hora.
+- **Reserva:** vínculo entre jugador y sesión.
+- **Reto:** prueba dentro de una sala; puede tener prerrequisitos.
+- **Partida:** ejecución del juego asociada a una reserva.
+- **API REST:** interfaz HTTP/JSON entre navegador y servidor.
+
+### 1.4 Fuentes documentales
+
+Se han utilizado las entregas del propio proyecto: `doc/ers/casos_de_uso.md`, `doc/modelo_datos.md`, `doc/api_rest.md`, `doc/uml_sprint3.md`, `doc/backend_sprint3.md`, SQL de `src/db/` y los documentos Scrum en `doc/scrum/`. La sesión 6 de la asignatura prescribe esta estructura general.
+
+## 2. Descripción general
+
+### 2.1 Perspectiva
+
+La aplicación sigue la arquitectura cliente-servidor: navegador HTML/CSS/JavaScript → Flask REST → PostgreSQL mediante SQLAlchemy. Flask también sirve el frontend desde `src/`, manteniendo API y web bajo el mismo origen.
+
+### 2.2 Usuarios
+
+- **Jugador:** registro, inicio de sesión, consulta de salas, reserva, partida y resolución de retos.
+- **Administrador:** configuración de salas, sesiones, retos, pistas, objetos, dependencias y resultados.
+
+### 2.3 Funciones principales
+
+Registro y autenticación, catálogo de salas, disponibilidad, reservas/cancelaciones, control de inicio de partida, validación de retos y actualización del progreso, uso de pistas e inventario, registro de resultados. La descripción de cada flujo se desarrolla en `doc/uml_sprint3.md`.
+
+## 3. Requisitos funcionales
+
+La línea base del Sprint 1 se mantiene en `doc/ers/casos_de_uso.md` y en las actas de la primera entrega. La trazabilidad interna de los RF se encuentra en `doc/modelo_datos.md` y `doc/uml_sprint3.md`. Como resumen funcional:
+
+| Grupo | Comportamiento esperado | Evidencia a aportar |
+|---|---|---|
+| Cuenta | Registrar jugador, autenticar y restringir ADMIN | Captura / prueba de API |
+| Catálogo | Consultar salas y disponibilidad | Captura / GET salas |
+| Reserva | Reservar dentro de aforo y cancelar bajo reglas del sistema | Captura / BD |
+| Juego | Crear, iniciar y recuperar partida | Captura / BD |
+| Retos | Resolver CODIGO, TEXTO, OPCION y OBJETO según configuración | Captura / API |
+| Progreso | Persistir intentos, pistas, inventario y resultados | Captura / BD |
+
+**Revisión pendiente:** contrastar cada identificador RF-01…RF-13 con la ERS original; el resumen anterior no sustituye la trazabilidad requisito por requisito.
+
+## 4. Requisitos no funcionales
+
+En la revisión final comprobar los RNF definidos durante Sprint 1: usabilidad, validación de entradas, separación de responsabilidades, persistencia, mantenimiento y seguridad de la sesión. La prueba de permisos debe realizarse contra el servidor, no únicamente ocultando controles en la interfaz.
+
+| Aspecto | Diseño aplicado | Validación final |
+|---|---|---|
+| Arquitectura | Cliente REST desacoplado de SQL | Revisar llamadas `fetch()` y rutas |
+| Persistencia | PostgreSQL, transacciones y restricciones | Crear, recargar y volver a consultar |
+| Seguridad | Tokens y roles; soluciones no expuestas | 401/403, comprobar JSON |
+| Usabilidad | Formularios y mensajes de error | Pruebas de recorrido completas |
+| Instalación | Dependencias Python, SQL, entorno `.env` | Seguir README desde equipo limpio |
+
+## 5. Arquitectura y diseño del sistema
+
+### 5.1 Arquitectura lógica
+
+```mermaid
+flowchart LR
+ U[Jugador / Administrador] --> W[HTML CSS JS]
+ W -->|HTTPS / JSON| A[Flask API REST]
+ A -->|SQLAlchemy| P[(PostgreSQL)]
+```
+
+### 5.2 Modelo de datos
+
+El esquema original contenía `usuarios`, `salas`, `sesiones`, `reservas`, `resultados`. La ampliación añade retos, dependencias, pistas, objetos, partidas, progreso, intentos, pistas utilizadas e inventario; la migración añade opciones de respuesta y relaciones de objeto, y permite conservar reservas canceladas mientras una sola reserva activa ocupa una sesión. Las definiciones exactas están en `src/db/schema.sql`, `ampliacion_sprint3.sql` y `migracion_sprint3.sql`. La documentación anterior de cinco entidades debe leerse junto con esta extensión.
+
+### 5.3 Flujo de control
+
+`doc/uml_sprint3.md` recoge diagramas de secuencia de reserva y resolución de un reto, actividades de reserva/partida y máquinas de estados de sesiones, reservas, partidas y retos. Revisar el UML ante cualquier cambio final de API.
+
+### 5.4 Diseño de interfaz
+
+La interfaz es web y se encuentra en `src/index.html`, `src/css/styles.css` y `src/js/{api,app}.js`. El frontend utiliza `EscapeAPI` como única capa HTTP; no se conecta directamente a PostgreSQL. **[AÑADIR CAPTURAS]** de acceso, catálogo, reserva, administrador, retos y resultado.
+
+## 6. Diseño de la API REST
+
+El contrato completo se documenta en `doc/api_rest.md`. Su implementación se distribuye entre `backend/app/rutas/{auth,salas,sesiones,reservas,resultados,juego_admin,partidas}.py`.
+
+| URI | Método principal | Uso |
+|---|---|---|
+| `/api/auth/registro` | POST | Registrar jugador |
+| `/api/auth/login` | POST | Autenticación |
+| `/api/salas` | GET/POST | Catálogo / administración |
+| `/api/sesiones` | GET/POST | Disponibilidad / creación |
+| `/api/reservas` | GET/POST | Listar / realizar reserva |
+| `/api/partidas` | GET/POST | Consultar / crear partidas |
+| `/api/partidas/{id}/iniciar` | POST | Iniciar partida |
+| `/api/partidas/{id}/retos/{reto_id}/intentos` | POST | Validar respuesta |
+| `/api/health` | GET | Comprobar servidor y base de datos |
+
+Los detalles de cuerpos JSON, restricciones por rol, códigos 200/201/204/4xx y otras rutas figuran en el contrato REST.
+
+## 7. Implementación, pruebas y despliegue
+
+### 7.1 Organización del código
+
+- `backend/app/`: validaciones, autenticación y rutas HTTP.
+- `backend/tests/`: pruebas automatizadas (con BD `escapehub_test`).
+- `src/`: frontend.
+- `src/db/`: SQL de esquema, datos, ampliación y migración.
+
+### 7.2 Pruebas
+
+Las evidencias del Sprint 3 se conservan en `doc/scrum/sprint3/img/`, incluida la captura de pruebas automáticas. **[POR CONFIRMAR EN VERSIÓN FINAL]** repetir `python -m pytest` y consignar fecha, número y resultado; no afirmar que lo hemos ejecutado en esta preparación. Probar interfaz con el backend actualizado y anotar incidencias.
+
+### 7.3 Despliegue
+
+**Modalidad elegida:** web. **Estado:** [NO DESPLEGADA / DESPLEGADA, URL Y FECHA]. Para demostración local: PostgreSQL + Flask. Para despliegue remoto: véase `doc/GUIA_DESPLIEGUE_WEB.md` y `render.yaml`. El alojamiento público es una opción, no una exigencia textual de la sesión 6.
+
+### 7.4 Limitaciones pendientes
+
+**[ACTUALIZAR TRAS PRUEBAS]** Mantener solo las limitaciones que se hayan reproducido en la última versión; no trasladar incidencias antiguas ya corregidas.
+
+## 8. Proceso Scrum
+
+Los documentos de cada sprint se guardan en `doc/scrum/sprint1`, `sprint2`, `sprint3`, y se añaden las actas y review de Sprint 4 y 5. Cada acta deberá recoger fecha real, asistentes, decisiones, incidencias y trabajo comprobado.
+
+## 9. Conclusiones
+
+EscapeHub integra un frontend web, una API REST y una base PostgreSQL para gestionar reservas y partidas. La calificación de la implementación final depende de validar el flujo completo y de que esta memoria coincida con el comportamiento observado. **[AÑADIR RESULTADO REAL DE LA DEMOSTRACIÓN Y ENLACE SI APLICA]**.
