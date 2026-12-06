@@ -1,0 +1,60 @@
+# EscapeHub — Guía de despliegue web
+
+## Qué exige la asignatura
+
+La sesión 6 permite escritorio o web y pide implementación final, requisitos y diseño documentados. No impone inequívocamente un servidor público. En este proyecto elegimos **web**; se puede demostrar localmente o alojar remotamente.
+
+## Lo que ya existe en el repositorio
+
+- `src/index.html`, `src/js/*`, `src/css/*`: interfaz.
+- `backend/app/`: Flask con API REST; el propio Flask sirve la carpeta `src/`.
+- `src/db/`: esquema, semilla, ampliación y migración PostgreSQL.
+- `backend/tests/`: pruebas automáticas que requieren una base de datos de pruebas separada.
+
+## Antes de desplegar
+
+1. Verificar los flujos de jugador y administrador en local, especialmente selección de sala, reservas y partidas. No publicar una versión con errores conocidos.
+2. Hacer copia de seguridad de PostgreSQL, y **no** ejecutar `seed.sql`, `TRUNCATE`, `DROP SCHEMA` ni `docker compose down -v` sobre una base con datos a conservar.
+3. Revisar que ningún usuario tenga contraseña de demostración, y eliminar datos personales de pruebas antes de hacer público el servicio.
+4. Tener un PostgreSQL remoto con respaldo y conexión cifrada. Para pruebas gratuitas de pocos días se puede usar un servicio efímero; no confundirlo con alojamiento permanente.
+5. Generar `SECRET_KEY` y `RESPUESTA_SECRET` únicos y largos; no compartir ni subir claves. Conservar `RESPUESTA_SECRET` mientras haya retos con soluciones HMAC: cambiarlo invalida las verificaciones existentes.
+
+## Archivos de esta entrega
+
+Copiar en la raíz del repo el `render.yaml`, y dentro de `backend/` reemplazar `requirements.txt` y añadir `wsgi.py`. No cambiar `run.py`, que sigue siendo el arranque local.
+
+El archivo `render.yaml` configura un servicio web de Python. Su nombre es orientativo y las variables sensibles deben establecerse en el panel de Render.
+
+## Publicación orientativa en Render
+
+1. Crear un servicio PostgreSQL remoto. Guardar la URL de conexión privada. Consultar previamente la duración, coste y condiciones de recuperación: el PostgreSQL gratuito de Render caduca y no sirve como almacenamiento permanente.
+2. Inicializar la base vacía **una única vez**, por este orden: `schema.sql`, `seed.sql` (solo demo), `ampliacion_sprint3.sql`, `migracion_sprint3.sql`. Revisar previamente que los scripts y credenciales sean adecuados para datos públicos. Preferir un entorno demo sin información personal.
+3. En Render, crear un nuevo *Blueprint* desde el repositorio que contiene `render.yaml`, o un *Web Service* con *Build Command* `pip install -r backend/requirements.txt` y *Start Command* `gunicorn --chdir backend wsgi:app --bind 0.0.0.0:$PORT --workers 2`. Usar la raíz del repositorio como directorio de trabajo.
+4. En *Environment*, configurar `DATABASE_URL` con la URL real del PostgreSQL remoto y `SECRET_KEY` y `RESPUESTA_SECRET` con valores secretos. No publicar los valores en GitHub. Si hay problemas de SSL, utilizar la cadena de conexión y los parámetros que documente el proveedor.
+5. Desplegar y comprobar `https://TU-SERVICIO.onrender.com/api/health`, después la web en `/`. El estado `ok` solo indica conectividad; **no** sustituye las pruebas funcionales.
+6. Registrar capturas y fecha de despliegue. Si no se completa o no compensa pagar, indicar **no desplegada públicamente; ejecutable localmente** en la memoria.
+
+### Nota sobre despliegue automático
+
+En esta configuración, cualquier cambio en frontend o backend requiere un nuevo despliegue desde GitHub; la aplicación web y la API se sirven juntas.
+
+### Nota sobre SQL de desarrollo
+
+`seed.sql` puede introducir usuarios ficticios, resultados y sesiones fechadas. Para la demo pública conviene preparar datos actuales y usuarios de demostración con contraseñas seguras. Evitar permitir que desconocidos creen cuentas de administrador.
+
+## Prueba de aceptación final
+
+- [ ] GET `/api/health` devuelve 200 y confirma la BD.
+- [ ] GET `/api/salas` muestra salas reales.
+- [ ] Administrador puede elegir sala al crear retos, sin reset del selector.
+- [ ] Fecha obligatoria en reservas y disponibilidad filtrada.
+- [ ] Registro y login de jugador, sin datos sensibles en pantalla.
+- [ ] Reserva activa, partida creada y comenzada en ventana permitida.
+- [ ] Respuesta tipo OPCION, reto de OBJETO, pistas e inventario funcionan.
+- [ ] Progreso permanece después de volver a entrar.
+- [ ] Un usuario sin permiso recibe 401/403.
+- [ ] Capturas y resultados incorporados a `doc/entrega_final.md`.
+
+## Seguridad mínima
+
+No activar Flask `debug=True` en servidores públicos. Gunicorn usa `app` de `backend/wsgi.py`, sin ejecutar `run.py`. No exponer directamente PostgreSQL a Internet, salvo lo estrictamente exigido por el proveedor. Usar HTTPS del alojamiento y variables de entorno. Verificar que la base de datos no use credenciales `escapeuser/escape2026` en despliegue público.
