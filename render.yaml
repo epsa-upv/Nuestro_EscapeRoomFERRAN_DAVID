@@ -1,0 +1,19 @@
+# Plantilla de despliegue. Configurar DATABASE_URL y secretos en Render.
+# No incluye base de datos porque debe crearse e inicializarse por separado.
+services:
+  - type: web
+    name: escapehub-web
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: gunicorn --chdir backend wsgi:app --bind 0.0.0.0:$PORT --workers 2
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: RESPUESTA_SECRET
+        generateValue: true
