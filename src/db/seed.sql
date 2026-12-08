@@ -51,45 +51,51 @@ INSERT INTO salas (nombre, tematica, dificultad, duracion_minutos, capacidad, ac
 -- SESIONES
 -- Pasadas (ya jugadas), futuras reservadas,
 -- futuras disponibles y una cancelada
+-- Las fechas se calculan a partir del día en que se ejecuta
+-- el script (CURRENT_DATE), así que siempre son actuales:
+-- las pasadas caen en las últimas dos semanas y las futuras
+-- en las dos próximas.
 -- =========================
 
 INSERT INTO sesiones (sala_id, fecha, hora_inicio, estado) VALUES
 -- Sesiones pasadas (id 1-7)
-(1, '2026-10-17', '17:00', 'RESERVADA'),
-(2, '2026-10-18', '19:00', 'RESERVADA'),
-(3, '2026-10-24', '18:00', 'RESERVADA'),
-(4, '2026-10-25', '20:00', 'RESERVADA'),
-(1, '2026-10-25', '17:00', 'RESERVADA'),
-(3, '2026-10-26', '12:00', 'RESERVADA'),
-(2, '2026-10-26', '19:00', 'CANCELADA'),
+(1, CURRENT_DATE - 13,  '17:00', 'RESERVADA'),
+(2, CURRENT_DATE - 12,  '19:00', 'RESERVADA'),
+(3, CURRENT_DATE - 6,   '18:00', 'RESERVADA'),
+(4, CURRENT_DATE - 5,   '20:00', 'RESERVADA'),
+(1, CURRENT_DATE - 5,   '17:00', 'RESERVADA'),
+(3, CURRENT_DATE - 4,   '12:00', 'RESERVADA'),
+(2, CURRENT_DATE - 4,   '19:00', 'CANCELADA'),
 -- Sesiones futuras reservadas (id 8-10)
-(1, '2026-11-06', '17:00', 'RESERVADA'),
-(2, '2026-11-07', '19:00', 'RESERVADA'),
-(4, '2026-11-07', '20:00', 'RESERVADA'),
+(1, CURRENT_DATE + 7,   '17:00', 'RESERVADA'),
+(2, CURRENT_DATE + 8,   '19:00', 'RESERVADA'),
+(4, CURRENT_DATE + 8,   '20:00', 'RESERVADA'),
 -- Sesiones futuras disponibles (id 11-14)
-(3, '2026-11-08', '18:00', 'DISPONIBLE'),
-(1, '2026-11-08', '17:00', 'DISPONIBLE'),
-(4, '2026-11-13', '20:00', 'DISPONIBLE'),
-(2, '2026-11-14', '19:00', 'DISPONIBLE');
+(3, CURRENT_DATE + 9,   '18:00', 'DISPONIBLE'),
+(1, CURRENT_DATE + 9,   '17:00', 'DISPONIBLE'),
+(4, CURRENT_DATE + 14,  '20:00', 'DISPONIBLE'),
+(2, CURRENT_DATE + 15,  '19:00', 'DISPONIBLE');
 
 
 
 -- =========================
 -- RESERVAS
 -- Una reserva por sesión (sesion_id es UNIQUE)
+-- La fecha de reserva también es relativa a hoy y siempre
+-- es anterior a la sesión reservada
 -- =========================
 
 INSERT INTO reservas (usuario_id, sesion_id, numero_jugadores, estado, fecha_reserva) VALUES
-(3, 1,  4, 'ACTIVA',    '2026-10-10 18:00'),
-(4, 2,  5, 'ACTIVA',    '2026-10-11 20:15'),
-(5, 3,  3, 'ACTIVA',    '2026-10-15 10:30'),
-(3, 4,  2, 'ACTIVA',    '2026-10-18 21:00'),
-(6, 5,  5, 'ACTIVA',    '2026-10-19 13:45'),
-(8, 6,  6, 'ACTIVA',    '2026-10-20 09:00'),
-(7, 7,  4, 'CANCELADA', '2026-10-13 17:00'),
-(9, 8,  3, 'ACTIVA',    '2026-10-29 19:30'),
-(4, 9,  4, 'ACTIVA',    '2026-10-29 22:10'),
-(5, 10, 2, 'ACTIVA',    '2026-10-30 11:00');
+(3, 1,  4, 'ACTIVA',    CURRENT_DATE - 20 + TIME '18:00'),
+(4, 2,  5, 'ACTIVA',    CURRENT_DATE - 19 + TIME '20:15'),
+(5, 3,  3, 'ACTIVA',    CURRENT_DATE - 15 + TIME '10:30'),
+(3, 4,  2, 'ACTIVA',    CURRENT_DATE - 12 + TIME '21:00'),
+(6, 5,  5, 'ACTIVA',    CURRENT_DATE - 11 + TIME '13:45'),
+(8, 6,  6, 'ACTIVA',    CURRENT_DATE - 10 + TIME '09:00'),
+(7, 7,  4, 'CANCELADA', CURRENT_DATE - 17 + TIME '17:00'),
+(9, 8,  3, 'ACTIVA',    CURRENT_DATE - 1 + TIME '19:30'),
+(4, 9,  4, 'ACTIVA',    CURRENT_DATE - 1 + TIME '22:10'),
+(5, 10, 2, 'ACTIVA',    CURRENT_DATE - 1 + TIME '11:00');
 
 
 
